@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beatic Phone — the telephone game, but with beats</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+
+    <!-- Menu -->
+    <section id="screen-menu" class="screen active">
+      <h1 class="logo">🎛️ Beatic <span>Phone</span></h1>
+      <p class="tagline">The telephone game — but instead of drawing, you make beats.</p>
+      <div class="menu-buttons">
+        <button id="btn-new-game" type="button" class="btn big primary">🎉 New party game</button>
+        <button id="btn-jam" type="button" class="btn big">🎧 Solo jam mode</button>
+      </div>
+      <div class="card how-to">
+        <h2>How it works</h2>
+        <ol>
+          <li>📝 Everyone writes a prompt (or rolls a random one)</li>
+          <li>🎛️ The next player turns the prompt into a beat</li>
+          <li>👂 The next player only <em>hears</em> the beat and describes it</li>
+          <li>🔁 Beat → describe → beat… until the chain comes home</li>
+          <li>📀 Then everyone gathers for the reveal!</li>
+        </ol>
+        <p class="hint">Pass-and-play on one device · 2–8 players (3+ recommended) · headphones make it funnier</p>
+      </div>
+    </section>
+
+    <!-- Lobby -->
+    <section id="screen-lobby" class="screen">
+      <h2 class="screen-title">Who's playing?</h2>
+      <div class="card lobby-card">
+        <div class="lobby-add-row">
+          <input id="lobby-name" type="text" maxlength="20" placeholder="Player name" autocomplete="off">
+          <button id="lobby-add" type="button" class="btn">➕ Add</button>
+        </div>
+        <ul id="lobby-list" class="lobby-list"></ul>
+        <p id="lobby-count" class="hint"></p>
+      </div>
+      <div class="footer-actions">
+        <button id="lobby-back" type="button" class="btn ghost">← Back</button>
+        <button id="lobby-start" type="button" class="btn primary big" disabled>🚀 Start game</button>
+      </div>
+    </section>
+
+    <!-- Handoff between turns -->
+    <section id="screen-handoff" class="screen">
+      <div class="handoff-box">
+        <p class="handoff-pass">🤫 Pass the device to</p>
+        <p id="handoff-name" class="handoff-name"></p>
+        <p id="handoff-what" class="handoff-what"></p>
+        <p class="hint">No peeking or eavesdropping, everyone else! 🎧</p>
+        <button id="handoff-go" type="button" class="btn primary big"></button>
+      </div>
+    </section>
+
+    <!-- Prompt writing -->
+    <section id="screen-prompt" class="screen">
+      <h2 class="screen-title">📝 Write a prompt</h2>
+      <p class="subtitle">Someone else will have to turn this into a beat…</p>
+      <div class="card">
+        <div class="prompt-row">
+          <input id="prompt-input" type="text" maxlength="120" autocomplete="off">
+          <button id="prompt-dice" type="button" class="btn" title="Roll a random prompt">🎲</button>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <span></span>
+        <button id="prompt-done" type="button" class="btn primary big">✅ Lock it in</button>
+      </div>
+    </section>
+
+    <!-- Beat making -->
+    <section id="screen-compose" class="screen">
+      <div class="round-badge" id="compose-round"></div>
+      <div class="card brief">
+        <div class="brief-kicker" id="compose-kicker"></div>
+        <div class="brief-text" id="compose-brief"></div>
+      </div>
+      <div class="controls">
+        <button id="compose-play" type="button" class="btn play">▶ Play</button>
+        <label class="slider">Tempo
+          <input id="compose-bpm" type="range" min="70" max="150" step="1">
+          <span id="compose-bpm-val" class="slider-val"></span>
+        </label>
+        <label class="slider">Swing
+          <input id="compose-swing" type="range" min="0" max="60" step="1">
+          <span id="compose-swing-val" class="slider-val"></span>
+        </label>
+        <span id="compose-key" class="chip"></span>
+        <button id="compose-starter" type="button" class="btn small">🎹 Starter chords</button>
+        <button id="compose-clear" type="button" class="btn small ghost">🧹 Clear</button>
+      </div>
+      <div class="seq-scroll"><div id="compose-seq"></div></div>
+      <div class="footer-actions">
+        <span id="compose-hint" class="hint warn"></span>
+        <button id="compose-done" type="button" class="btn primary big">✅ Done — pass it on</button>
+      </div>
+    </section>
+
+    <!-- Listen & describe -->
+    <section id="screen-listen" class="screen">
+      <div class="round-badge" id="listen-round"></div>
+      <h2 class="screen-title">👂 Listen closely…</h2>
+      <p class="subtitle">You can't see the notes — only your ears can save you now.</p>
+      <div class="card listen-card">
+        <div id="listen-viz" class="viz"></div>
+        <button id="listen-play" type="button" class="btn play big">▶ Play the beat</button>
+      </div>
+      <div class="card">
+        <label class="field-label" for="listen-text">What does it sound like? What's happening?</label>
+        <textarea id="listen-text" maxlength="200" rows="3" placeholder="e.g. a nervous crab tiptoeing through a jazz club…"></textarea>
+      </div>
+      <div class="footer-actions">
+        <span id="listen-hint" class="hint warn"></span>
+        <button id="listen-done" type="button" class="btn primary big" disabled>✅ Send it on</button>
+      </div>
+    </section>
+
+    <!-- Reveal -->
+    <section id="screen-reveal" class="screen">
+      <div id="reveal-intro">
+        <h2 class="screen-title">🎉 Time for the reveal!</h2>
+        <p class="subtitle">Everyone gather around. Let's see what happened to those prompts…</p>
+        <div class="footer-actions center">
+          <button id="reveal-begin" type="button" class="btn primary big">📀 Start the reveal</button>
+        </div>
+      </div>
+      <div id="reveal-stage" class="hidden">
+        <h2 id="reveal-chain-title" class="screen-title"></h2>
+        <div id="reveal-items" class="reveal-items"></div>
+        <div class="footer-actions center">
+          <button id="reveal-next" type="button" class="btn primary big">➡ Next</button>
+        </div>
+        <div id="reveal-end" class="reveal-end hidden">
+          <p class="handoff-name">That's a wrap! 🏁</p>
+          <div class="footer-actions center">
+            <button id="reveal-again" type="button" class="btn primary big">🔁 Play again (same crew)</button>
+            <button id="reveal-menu" type="button" class="btn big">🏠 Menu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solo jam -->
+    <section id="screen-jam" class="screen">
+      <div class="round-badge">🎧 Jam mode — no rules, just grooves</div>
+      <div class="controls">
+        <button id="jam-play" type="button" class="btn play">▶ Play</button>
+        <label class="slider">Tempo
+          <input id="jam-bpm" type="range" min="70" max="150" step="1">
+          <span id="jam-bpm-val" class="slider-val"></span>
+        </label>
+        <label class="slider">Swing
+          <input id="jam-swing" type="range" min="0" max="60" step="1">
+          <span id="jam-swing-val" class="slider-val"></span>
+        </label>
+        <span id="jam-key" class="chip"></span>
+        <button id="jam-starter" type="button" class="btn small">🎹 Starter chords</button>
+        <button id="jam-clear" type="button" class="btn small ghost">🧹 Clear</button>
+        <button id="jam-new" type="button" class="btn small">🎲 New groove</button>
+      </div>
+      <div class="seq-scroll"><div id="jam-seq"></div></div>
+      <div class="footer-actions">
+        <button id="jam-back" type="button" class="btn ghost">← Menu</button>
+        <span></span>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/theory.js"></script>
+  <script src="js/prompts.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sequencer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
